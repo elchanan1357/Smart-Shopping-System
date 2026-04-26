@@ -1,0 +1,10 @@
+node_modules/
+.env
+
+# UI 
+#- ignore vite ts build files
+*.tsbuildinfo
+
+**/dist
+
+**/*_old
