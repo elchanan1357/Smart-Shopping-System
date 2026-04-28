@@ -1,6 +1,8 @@
 node_modules/
 .env
 
+Smart_Shopping_Project_Book_v2.pdf
+Smart_Shopping_System_Book.pdf
 # UI 
 #- ignore vite ts build files
 *.tsbuildinfo
@@ -8,3 +10,5 @@ node_modules/
 **/dist
 
 **/*_old
+/src/generated/prisma
+
