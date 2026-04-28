@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String         @id @default(uuid())
+  name      String
+  phone     String?
+  createdAt DateTime       @default(now())
+  lists     ShoppingList[]
+}
+
+model Retailer {
+  id               String            @id @default(uuid())
+  name             String            @unique
+  displayName      String
+  retailerProducts RetailerProduct[]
+}
+
+model Product {
+  id               String             @id @default(uuid())
+  canonicalName    String
+  category         String?
+  brand            String?
+  retailerProducts RetailerProduct[]
+  listItems        ShoppingListItem[]
+  pantryItems      PantryItem[]
+}
+
+model RetailerProduct {
+  id           String   @id @default(uuid())
+  retailerId   String
+  productId    String
+  retailerName String
+  barcode      String?
+  retailer     Retailer @relation(fields: [retailerId], references: [id])
+  product      Product  @relation(fields: [productId], references: [id])
+  prices       Price[]
+}
+
+model Price {
+  id                String          @id @default(uuid())
+  retailerProductId String
+  price             Decimal
+  updatedAt         DateTime        @default(now()) @updatedAt
+  retailerProduct   RetailerProduct @relation(fields: [retailerProductId], references: [id])
+}
+
+model ShoppingList {
+  id        String             @id @default(uuid())
+  userId    String
+  status    String             @default("active")
+  createdAt DateTime           @default(now())
+  user      User               @relation(fields: [userId], references: [id])
+  items     ShoppingListItem[]
+}
+
+model ShoppingListItem {
+  id         String       @id @default(uuid())
+  listId     String
+  productId  String
+  rawText    String
+  quantity   Int          @default(1)
+  isChecked  Boolean      @default(false)
+  list       ShoppingList @relation(fields: [listId], references: [id])
+  product    Product      @relation(fields: [productId], references: [id])
+}
+
+model PantryItem {
+  id        String       @id @default(uuid())
+  productId String
+  quantity  Int          @default(0)
+  status    PantryStatus @default(ok)
+  product   Product      @relation(fields: [productId], references: [id])
+}
+
+enum PantryStatus {
+  ok
+  low
+  empty
+}
